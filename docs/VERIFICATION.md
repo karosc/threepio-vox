@@ -2,6 +2,21 @@
 
 ## Release 0.2.0
 
+An anonymous clone of the GitHub repository built in Docker. The image passed all 14 tests offline. The app then ran with the reference option enabled, Double, +3 dB, five GGUF threads and four PyTorch threads. A verified cache with the published sample was copied into Linux storage. Networking was disabled. The host used Docker Desktop inside a 12-vCPU Windows VM on a Ryzen 9 9950X. Docker CPU affinity restricted the number of available logical CPUs. Memory was capped at 4 GiB with no extra swap.
+
+| Available CPUs | First audio | Last chunk | Audio duration | Estimated extra buffer |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | 3.942 s | 38.809 s | 2.40 s | 32.546 s |
+| 6, first trial after restart | 3.960 s | 7.018 s | 3.04 s | 0.156 s |
+| 6, second trial | 0.544 s | 3.175 s | 2.72 s | 0.122 s |
+| 6, third trial | 0.442 s | 2.468 s | 2.16 s | 0.196 s |
+| 8, warm | 0.462 s | 2.826 s | 2.64 s | 0.076 s |
+| 8, warm | 0.426 s | 2.781 s | 2.64 s | 0.113 s |
+
+For the final two trials, CPU affinity was widened from six to eight on the same warm process. Both probes passed. Startup on eight CPUs was not measured.
+
+The four-CPU run was stopped after the first completed synthesis to change the allocation. An earlier Windows bind-mount trial on four CPUs was also slow, with 8.71 seconds to first audio. Both storage and host load can affect results. All three six-CPU probes passed cancellation and recovery. The highest observed Linux cgroup memory peak for the two local-storage configurations was 3.33 GiB including cache. No memory limit event occurred in the six-CPU test. These short runs on a nested VM do not isolate the cause of the slowdowns. The [VM recommendations](../app/DOCS.md#size-the-vm) include additional room for Home Assistant. Simultaneous recognition and music workloads were not tested.
+
 All 14 automated tests passed. They include neutral, boosted and reduced gain, streaming boundaries, peak protection, both voice effects, and agreement between the app configuration, translations, package and Wyoming discovery version. A seeded +3 dB CLI render measured 3.00 dB higher RMS than the unmodified comparison file. No samples reached full scale. This test measures speech level only. Match Piper by ear at the same playback volume.
 
 ## Initial 0.1.0 baseline

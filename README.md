@@ -10,7 +10,9 @@ Generate English speech locally with [VoXtream3](https://huggingface.co/herimor/
 
 Open the badge above or add `https://github.com/karosc/threepio-vox` under **Settings → Apps → Install app → ⋮ → Repositories**. Install **Threepio Vox**, then [choose the prompt and configure the app](app/DOCS.md) before starting. The app builds locally from this repository on amd64. It does not need a separate CLI install.
 
-For a dedicated Home Assistant OS VM running this app, start with **4 vCPUs and 8 GiB RAM**. For a shared VM also running local speech recognition and music services, start with **6 vCPUs and 12 GiB**. If the voice stays on another computer, connect through Wyoming and leave these resources on that computer. See [sizing and deployment](app/DOCS.md#size-the-vm) for details.
+For the original **Threepio 3.0** voice, enable **Use the published sample** if permitted, select **Double** and leave **Load adapter.safetensors** off. A +3 dB gain is a useful starting point when matching Piper. No extra clips or training are needed. The public WAV stays outside Git and is cached after its first verified download.
+
+For a Home Assistant OS VM running this app, start with **6 vCPUs and 8 GiB RAM**. For a shared VM also running local speech recognition and music services, allow **8 vCPUs and 12 GiB** if available. If the voice stays on another computer, connect through Wyoming and leave these resources on that computer. See [sizing and deployment](app/DOCS.md#size-the-vm) for details.
 
 ## First WAV
 

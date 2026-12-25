@@ -9,8 +9,10 @@ The [Home Assistant OS VM requirements](https://contributors.home-assistant.io/o
 | Where speech runs | Suggested Home Assistant VM | Notes |
 | --- | --- | --- |
 | External Windows or Linux Wyoming server | 2 vCPUs, 4 GiB for a light HA workload | Keep the existing allocation if HA already runs well. No local TTS model is loaded. |
-| Threepio Vox in Home Assistant OS | 4 vCPUs, 8 GiB (8192 MiB) | Start here for the app and light automations. |
-| App plus local speech recognition, music and other services | 6 vCPUs, 12 GiB (12288 MiB) | Allow headroom for overlapping work. Increase only if measurements warrant it. |
+| Threepio Vox in Home Assistant OS | 6 vCPUs, 8 GiB (8192 MiB) | Start here for the app and light automations. |
+| App plus local speech recognition, music and other services | 8 vCPUs, 12 GiB (12288 MiB) | Allow headroom for overlapping work if available. |
+
+In a Linux container with the default thread counts, four logical CPUs struggled to keep up. With six, time to first audio was 3.96 seconds on the first request after warmup, then 0.54 and 0.44 seconds. Peak container memory stayed below 3.4 GiB across those runs. These measurements exclude Home Assistant and other apps. See [test conditions and limitations](https://github.com/karosc/threepio-vox/blob/main/docs/VERIFICATION.md).
 
 These are starting points. The per-engine thread settings do not reserve CPU cores. Check actual CPU load and available RAM during startup and several long replies while other services are active. Frequent pauses under high CPU load call for more CPU time or moving speech to an external server. Train adapters on another computer.
 
@@ -48,7 +50,7 @@ download_models: true
 
 **Your own voice.** Put `reference.wav` in this app's [public configuration folder](https://contributors.home-assistant.io/apps/reference/configuration/), normally `app_configs/650cacaf_threepio_vox/` for the exact repository URL above or `app_configs/local_threepio_vox/` for a local install. The app sees this directory read-only at `/config`. This folder is separate from the main Home Assistant configuration. Choose a mono or stereo WAV, 1–20 seconds long, with one clear English speaker. Protect access to the share and backups. Use only recordings you have permission to process.
 
-**Original 3.0 preset.** If authorized to use [the published Xerror recording](https://huggingface.co/Xerror/XTTS-v2_C3PO/blob/7eaae949ec00eb138ae9ba62e7e337acfe172072/voice_C3PO/c3po_noisy.wav), set `published_reference` to true and leave `effect` at `double`. This uses one 5.35-second prompt. Leave `use_adapter` off to reproduce the preset. The [VoXtream3 model card](https://huggingface.co/herimor/voxtream3) specifies CC BY-NC 4.0.
+**Original 3.0 preset.** If authorized to use [Xerror's c3po_noisy.wav](https://huggingface.co/Xerror/XTTS-v2_C3PO/blob/7eaae949ec00eb138ae9ba62e7e337acfe172072/voice_C3PO/c3po_noisy.wav), enable **Use the published sample** and leave `effect` at `double`. This uses one 5.35-second prompt. Leave `use_adapter` off to reproduce the preset. The app fetches the pinned revision and verifies the WAV once downloaded and at each subsequent startup. If the upstream file becomes unavailable and you have a permitted backup, put it in the app configuration folder as `reference.wav` and turn off `published_reference`. The [VoXtream3 model card](https://huggingface.co/herimor/voxtream3) specifies CC BY-NC 4.0.
 
 ## Configuration
 
