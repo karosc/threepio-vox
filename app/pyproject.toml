@@ -1,0 +1,50 @@
+[project]
+name = "threepio-vox"
+version = "0.2.0"
+description = "Local VoXtream3 speech, speaker adaptation and Wyoming streaming"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "voxtream==0.3.0", "torch==2.8.0+cpu", "torchaudio==2.8.0+cpu",
+  "torchtune==0.4.0", "torchao==0.9.0", "moshi==0.2.13",
+  "llama-cpp-python==0.3.38", "gguf==0.19.0", "wyoming==1.12.0",
+  "transformers==4.57.6", "huggingface-hub==0.36.2",
+  "numpy==2.2.6", "scipy==1.17.1", "soundfile==0.13.1",
+  "safetensors==0.7.0", "datasets==3.6.0", "pyarrow==20.0.0",
+  "librosa==0.11.0", "espeakng-loader==0.2.4", "inflect==7.5.0",
+  "g2p-en==2.1.0", "nltk==3.9.1", "pyloudnorm==0.2.0",
+  "silero-vad==6.2.0", "jiwer==4.0.0", "setuptools==80.10.2",
+  "torchdata==0.11.0", "onnxruntime>=1.20", "requests>=2.32",
+]
+
+[project.scripts]
+threepio = "threepio_vox.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+# The upstream demo pulls in web servers and every language frontend.
+# The English CLI and server declare their runtime dependencies above.
+[[tool.uv.dependency-metadata]]
+name = "voxtream"
+version = "0.3.0"
+requires-dist = []
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+llama-cpp-python = [
+  { url = "https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.38/llama_cpp_python-0.3.38-py3-none-win_amd64.whl", marker = "sys_platform == 'win32'" },
+  { url = "https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.38/llama_cpp_python-0.3.38-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

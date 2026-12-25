@@ -1,0 +1,27 @@
+configuration:
+  voice_name:
+    name: Wyoming voice ID
+    description: Reload the Wyoming integration after changing the ID.
+  published_reference:
+    name: Use the published sample
+    description: Download the published Xerror sample instead of using your reference.wav. Enable only if permitted.
+  use_adapter:
+    name: Load adapter.safetensors
+    description: Requires the exact WAV used during adapter training.
+  effect:
+    name: Voice effect
+    description: Double adds a robotic quality. Dry leaves the generated voice unchanged.
+  gain_db:
+    name: Speech gain (dB)
+    description: Start at +3 for a quieter voice. Range -18 to +12. Zero keeps the original level. Restart after changing.
+  gguf_threads:
+    name: GGUF threads
+    description: CPU threads for the quantized transformer stacks.
+  torch_threads:
+    name: PyTorch threads
+    description: CPU threads for the codec and remaining PyTorch operations.
+  download_models:
+    name: Download missing models
+    description: Verify each file before use. Disable after the first successful start for offline operation.
+network:
+  10200/tcp: Wyoming speech service

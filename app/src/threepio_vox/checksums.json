@@ -1,0 +1,15 @@
+{
+  "voxtream3/config.json": "4e7f879c067ed500440f3212bccf9246603821f899eb381a87182e5b90c2ebe8",
+  "voxtream3/dep_former-q8_0.gguf": "735f1b2c350a79b52e5c5a489c49ea2fd9365a9129bb903a053bc2db3b47239d",
+  "voxtream3/mimi_decoder_transformer-q8_0.gguf": "06ba761dd3fae19c3e5e0c294348bc42dc5d17f140bcdd9940584c28352b5875",
+  "voxtream3/model_cpu.safetensors": "0d2aafec578022c351af8d2fa8ab9f11fa5046ee1b9639de3f77d99f0be1d3d7",
+  "voxtream3/mog_head-q8_0.gguf": "45703d6b0a57e36d201ff645acca59730b37f51caa2f54147218d7817f9d7b7c",
+  "voxtream3/phoneme_vocab.json": "d43e2519bf51d76633ed1761e21bf6948a59abd568b44996590deee921c94eb5",
+  "voxtream3/temp_former-q8_0.gguf": "e6c513502a32be1fddf4b7b969131c4539fbaa0b0dfdece32dcda51e30dca70c",
+  "voxtream3/voxtream_gguf.json": "733dfeea235ab859100dac25f9e359e7fab09642992a85a1b2c253ac515a31c3",
+  "mimi/tokenizer-e351c8d8-checkpoint125.safetensors": "09b782f0629851a271227fb9d36db65c041790365f11bbe5d3d59369cf863f50",
+  "redimnet-speaker.pt": "b64989536ef8822447d72517ad9019b870a951e85a3f176f0ed42d2a4c3d811d",
+  "voxtream3/model.safetensors": "3f28537619b3356c561407e9871a8b28caf67b50ea0c147673c5604168d865bb",
+  "redim.zip": "c4e0367c9f844c4e8a7869afd424749d083411b6a37be11e9e0139db46ed8cfb",
+  "reference.wav": "a830bbf5494096e593dcfb6e099cfa334cb8b0b34d1403c69d36c02649c5ab15"
+}

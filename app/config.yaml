@@ -1,0 +1,39 @@
+name: Threepio Vox
+version: "0.2.0"
+slug: threepio_vox
+url: https://github.com/karosc/threepio-vox/tree/main/app
+description: English VoXtream3 speech with optional Double processing over Wyoming
+arch:
+  - amd64
+startup: services
+boot: auto
+init: false
+discovery:
+  - wyoming
+map:
+  - type: app_config
+    read_only: true
+ports:
+  10200/tcp: null
+ports_description:
+  10200/tcp: Wyoming (only enable for trusted external clients)
+backup_exclude:
+  - "*/vox"
+options:
+  voice_name: threepio-3.0
+  published_reference: false
+  use_adapter: false
+  effect: double
+  gain_db: 0
+  gguf_threads: 5
+  torch_threads: 4
+  download_models: true
+schema:
+  voice_name: str
+  published_reference: bool
+  use_adapter: bool
+  effect: list(double|dry)
+  gain_db: int(-18,12)
+  gguf_threads: int(1,32)
+  torch_threads: int(1,32)
+  download_models: bool
