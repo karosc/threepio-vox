@@ -34,6 +34,15 @@ uv run --project app --frozen threepio say "Right away, sir." --output private/d
 
 Each invocation loads the model. Use a new output name for each render. Omit the text argument to read UTF-8 from stdin. Use `--reference path/to/voice.wav` to override the prompt. A fixed seed helps with comparisons on the same machine. Expect some variation across platforms.
 
+## Adjust speaking speed
+
+Set **Speaking speed** in the Home Assistant app, or pass `--speed` to `say` or `serve`. Try `0.90` for speech about 10% slower. The range is 0.80 to 1.20. The default of 1.00 bypasses tempo processing. At other speeds the engine uses the FFmpeg `atempo` filter through PyAV to adjust duration while preserving pitch. It processes speech as chunks arrive, before Double and gain. No separate FFmpeg executable is needed.
+
+```sh
+uv run --project app --frozen threepio say "Right away, sir." --seed 42 --speed 0.90 -o private/slower.wav
+uv run --project app --frozen threepio serve --port 10201 --speed 0.90 --gain-db 3
+```
+
 ## Match the speech volume
 
 Add `--gain-db 3` to `say` or `serve` for a +3 dB boost without changing music volume. Both dry and Double support -18 to +12 dB. Zero preserves the original PCM. Positive gain softens peaks to limit clipping. The same setting in the Home Assistant app is `gain_db`. Restart the server or app after changing it.

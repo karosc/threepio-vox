@@ -43,7 +43,7 @@ def discovery(name):
                 description="Threepio Vox",
                 attribution=CREDIT,
                 installed=True,
-                version="0.2.0",
+                version="0.3.0",
                 supports_synthesize_streaming=True,
                 voices=[voice],
             )

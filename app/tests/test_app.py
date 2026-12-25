@@ -11,7 +11,7 @@ from unittest.mock import patch
 import numpy as np
 import soundfile as sf
 from threepio_vox import assets, cli, server
-from threepio_vox.effects import Double, output_gain
+from threepio_vox.effects import Double, output_gain, tempo
 from threepio_vox.speech import Sentences, wav
 from threepio_vox.training import FORMAT, apply_adapter, dataset, digest
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
@@ -128,6 +128,8 @@ class Offline(unittest.TestCase):
         self.assertFalse(cfg["options"]["published_reference"])
         self.assertFalse(cfg["options"]["use_adapter"])
         self.assertEqual(cfg["options"]["gain_db"], 0)
+        self.assertEqual(cfg["options"]["speed"], 1.0)
+        self.assertEqual(cfg["schema"]["speed"], "float(0.8,1.2)")
         self.assertEqual(cfg["options"]["voice_name"], cli.NAME)
         for path in ("Dockerfile", "uv.lock", "DOCS.md", "src/threepio_vox/cli.py"):
             self.assertTrue((app / path).is_file(), path)
@@ -153,10 +155,66 @@ class Offline(unittest.TestCase):
             factory = cli.ha_voice(self.root, opts, self.root)
             self.assertEqual(factory.keywords["effect"], "dry")
             self.assertEqual(factory.keywords["gain_db"], 3)
+            self.assertEqual(factory.keywords["speed"], 1.0)
             fetch.assert_called_once_with(self.root, published=True, offline=True)
+            opts["speed"] = 0.9
+            self.assertEqual(
+                cli.ha_voice(self.root, opts, self.root).keywords["speed"], 0.9
+            )
             opts["use_adapter"] = True
             with self.assertRaises(ValueError):
                 cli.ha_voice(self.root, opts, self.root)
+
+    def test_tempo_streaming_duration_pitch_and_tail(self):
+        rate = 24000
+        x = np.sin(2 * np.pi * 220 * np.arange(rate * 2) / rate).astype(np.float32)
+        chunks = np.array_split(x, 25)
+        self.assertIs(next(tempo(chunks, 1.0)), chunks[0])
+        for speed in (0.8, 0.9, 0.95, 1.1, 1.2):
+            with self.subTest(speed=speed):
+                source = iter(chunks)
+                result = tempo(source, speed)
+                first = next(result)
+                self.assertIs(next(source), chunks[1])
+                self.assertTrue(len(first))
+                result.close()
+                y = np.concatenate(list(tempo(chunks, speed)))
+                self.assertAlmostEqual(len(y) / rate, 2 / speed, delta=0.03)
+                peak = np.argmax(np.abs(np.fft.rfft(y))) * rate / len(y)
+                self.assertAlmostEqual(peak, 220, delta=1)
+                self.assertGreater(np.max(np.abs(y[-240:])), 0.8)
+                single = np.concatenate(list(tempo([x], speed)))
+                np.testing.assert_array_equal(single, y)
+        self.assertEqual(list(tempo([], 0.9)), [])
+
+    def test_speed_options(self):
+        from threepio_vox.engine import Voice
+
+        for invalid in (0, 0.79, 1.21, float("nan"), float("inf"), True, None):
+            with self.assertRaisesRegex(ValueError, "Speed"):
+                Voice(self.root, self.root, speed=invalid)
+        self.assertEqual(cli.parse(["serve", "--speed", "0.9"]).speed, 0.9)
+        self.assertEqual(cli.parse(["say", "Hi", "-o", "x.wav"]).speed, 1)
+
+    def test_ha_speed_reaches_pcm_and_resets_between_phrases(self):
+        from unittest.mock import Mock
+
+        generator = Mock()
+        tone = np.sin(np.arange(1920) * (2 * np.pi * 220 / 24000)).astype(np.float32)
+        generator.generate_stream.return_value = [(0.1 * tone, None)] * 25
+        opts = {"published_reference": True, "speed": 0.9}
+        with (
+            patch.object(assets, "fetch"),
+            patch("threepio_vox.engine.check_audio"),
+            patch("threepio_vox.engine.load", return_value=generator),
+        ):
+            voice = cli.ha_voice(self.root, opts, self.root)()
+            interrupted = voice.chunks("Test.")
+            self.assertTrue(next(interrupted))
+            interrupted.close()
+            pcm = b"".join(voice.chunks("Test."))
+            self.assertAlmostEqual(len(pcm) / 48000, 2 / 0.9, delta=0.03)
+            self.assertEqual(pcm, b"".join(voice.chunks("Test.")))
 
     def test_gain_is_continuous_and_limited(self):
         x = np.linspace(-1, 1, 1001, dtype=np.float32)

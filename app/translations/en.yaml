@@ -14,6 +14,9 @@ configuration:
   gain_db:
     name: Speech gain (dB)
     description: Start at +3 for a quieter voice. Range -18 to +12. Zero keeps the original level. Restart after changing.
+  speed:
+    name: Speaking speed
+    description: Try 0.90 for slower speech. Use 1.00 for the original pace or 1.10 for faster speech. Range 0.80 to 1.20. Save and restart the app.
   gguf_threads:
     name: GGUF threads
     description: CPU threads for the quantized transformer stacks.

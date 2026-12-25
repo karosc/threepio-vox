@@ -137,12 +137,20 @@ class Voice:
         torch_threads=4,
         effect="double",
         gain_db=0,
+        speed=1.0,
         adapter=None,
         verified=False,
     ):
         if not -18 <= gain_db <= 12:
             raise ValueError("Gain must be between -18 and +12 dB")
         self.gain_db = gain_db
+        if (
+            isinstance(speed, bool)
+            or not isinstance(speed, (int, float))
+            or not 0.8 <= speed <= 1.2
+        ):
+            raise ValueError("Speed must be between 0.80 and 1.20")
+        self.speed = speed
         check_audio(reference)
         self.reference = reference.resolve()
         self.generator = load(home, gguf_threads, torch_threads, verified=verified)
@@ -157,10 +165,9 @@ class Voice:
         import numpy as np
         import torch
 
-        from .effects import Double, output_gain
+        from .effects import Double, output_gain, tempo
 
-        fx = Double() if self.effect == "double" else None
-        with torch.inference_mode():
+        def raw_frames():
             for samples, _ in self.generator.generate_stream(
                 prompt_audio_path=self.reference,
                 prompt_encoding=self.prompt,
@@ -174,6 +181,11 @@ class Voice:
                     continue
                 if not np.isfinite(x).all():
                     raise ValueError("Invalid model output")
+                yield x
+
+        fx = Double() if self.effect == "double" else None
+        with torch.inference_mode():
+            for x in tempo(raw_frames(), self.speed):
                 if fx:
                     x = fx.process(x)
                 x = output_gain(x, self.gain_db)

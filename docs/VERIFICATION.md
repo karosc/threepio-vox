@@ -1,5 +1,13 @@
 # Verification notes
 
+## Release 0.3.0
+
+All 17 tests passed on Windows and in a Linux Docker build with networking disabled for the tests. This includes an app configuration test that checks the duration of the actual PCM output with a synthetic model input and verifies a cancelled phrase cannot affect the next phrase.
+
+The Windows test used the published prompt, Double, seed 55661 and the comparison line below. At 1.00 the audio frames matched the baseline SHA-256 exactly. At 0.90 the duration increased from 2.72 seconds to 3.02 seconds. At 1.10 it decreased to 2.47 seconds. The automated streaming test uses a 220 Hz tone to check pitch and duration, including the final buffered samples.
+
+With the app options set to `speed: 0.90`, the Windows Wyoming test delivered the first chunk before the end of input, reconstructed a WAV, cancelled a request and completed the next one. During a simultaneous Docker build the first chunk arrived at 0.797 seconds and the estimated extra buffer was 0.890 seconds. This measures the loaded development VM. Audible timing and the settings screen on Home Assistant OS still need a hardware test.
+
 ## Release 0.2.0
 
 An anonymous clone of the GitHub repository built in Docker. The image passed all 14 tests offline. The app then ran with the reference option enabled, Double, +3 dB, five GGUF threads and four PyTorch threads. A verified cache with the published sample was copied into Linux storage. Networking was disabled. The host used Docker Desktop inside a 12-vCPU Windows VM on a Ryzen 9 9950X. Docker CPU affinity restricted the number of available logical CPUs. Memory was capped at 4 GiB with no extra swap.

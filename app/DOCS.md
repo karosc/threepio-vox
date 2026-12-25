@@ -28,6 +28,7 @@ published_reference: true
 use_adapter: false
 effect: double
 gain_db: 3
+speed: 0.90
 gguf_threads: 5
 torch_threads: 4
 download_models: true
@@ -61,11 +62,16 @@ download_models: true
 | `use_adapter` | false | Load `adapter.safetensors` from the app configuration folder |
 | `effect` | `double` | Use `dry` for unprocessed speech |
 | `gain_db` | 0 | Speech level in whole dB from -18 to +12. Start at +3 if quieter than Piper |
+| `speed` | 1.0 | Speaking speed from 0.80 to 1.20. Try 0.90 for a more deliberate delivery |
 | `gguf_threads` | 5 | CPU threads for GGUF operations, 1–32 |
 | `torch_threads` | 4 | CPU threads for PyTorch, 1–32 |
 | `download_models` | true | Fetch missing assets. Disable after a successful start for cache-only operation |
 
-Save and restart after changing the configuration or replacing files. For a volume comparison, leave the speaker volume fixed, set **Speech gain (dB)** to 3, and try a fresh phrase. Adjust by 1 dB at a time. Boosts soften loud peaks automatically. Large boosts can make the voice sound compressed. Setting 0 restores the original level.
+Save and restart after changing the configuration or replacing files.
+
+**Speaking speed** works with both Double and dry speech. Version 0.3.0 adds this option and preserves the original pace on upgrade. The example above slows delivery by about 10%. Try 0.95 for a smaller change, 1.00 to bypass the filter or 1.10 for faster speech. The streaming tempo filter preserves pitch and can add a small amount of buffering. Test with a fresh phrase to avoid cached speech. You can change the speed without retraining or reconfiguring the Assist pipeline.
+
+For a volume comparison, leave the speaker volume fixed, set **Speech gain (dB)** to 3, and try a fresh phrase. Adjust by 1 dB at a time. Boosts soften loud peaks automatically. Large boosts can make the voice sound compressed. Setting 0 restores the original level.
 
 For adapters, train with the project CLI on another computer and supply the exact WAV used for training. Only use trusted adapters. To undo an adapter experiment, set `use_adapter` to false and restart.
 

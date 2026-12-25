@@ -1,6 +1,6 @@
 [project]
 name = "threepio-vox"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local VoXtream3 speech, speaker adaptation and Wyoming streaming"
 requires-python = ">=3.11,<3.12"
 dependencies = [
@@ -13,7 +13,7 @@ dependencies = [
   "librosa==0.11.0", "espeakng-loader==0.2.4", "inflect==7.5.0",
   "g2p-en==2.1.0", "nltk==3.9.1", "pyloudnorm==0.2.0",
   "silero-vad==6.2.0", "jiwer==4.0.0", "setuptools==80.10.2",
-  "torchdata==0.11.0", "onnxruntime>=1.20", "requests>=2.32",
+  "torchdata==0.11.0", "onnxruntime>=1.20", "requests>=2.32", "av==16.1.0",
 ]
 
 [project.scripts]

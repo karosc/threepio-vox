@@ -9,6 +9,51 @@ TAPS = ((9.4, 0.88, 0.69, 0.35), (15.6, 0.69, 1.13, 0.22), (3.77, 0.10, 0.43, 0.
 CARRIERS = ((32, 0.115),)
 
 
+def tempo(frames, speed):
+    """Pitch-preserving tempo change with one continuous filter per phrase."""
+    if speed == 1.0:
+        yield from frames
+        return
+
+    import av
+
+    graph = av.filter.Graph()
+    source = graph.add_abuffer(sample_rate=RATE, format="flt", layout="mono")
+    adjust = graph.add("atempo", str(speed))
+    sink = graph.add("abuffersink")
+    source.link_to(adjust)
+    adjust.link_to(sink)
+    graph.configure()
+
+    def drain():
+        while True:
+            try:
+                frame = graph.pull()
+            except (av.error.BlockingIOError, av.error.EOFError):
+                break
+            yield frame.to_ndarray().reshape(-1)
+
+    # Feeding a whole model chunk at once can add another 80 ms of lookahead.
+    # Feed 10 ms at a time and coalesce available output for Wyoming.
+    block = RATE // 100
+    pts = 0
+    for samples in frames:
+        output = []
+        for start in range(0, len(samples), block):
+            x = np.ascontiguousarray(samples[start : start + block], dtype=np.float32)
+            frame = av.AudioFrame.from_ndarray(x[None, :], format="flt", layout="mono")
+            frame.sample_rate = RATE
+            frame.pts = pts
+            pts += len(x)
+            graph.push(frame)
+            output.extend(drain())
+        if output:
+            yield np.concatenate(output)
+    if pts:
+        graph.push(None)
+        yield from drain()
+
+
 def limit_peaks(result):
     """Soft knee above 86% of full scale, with 1% headroom. Modifies its input."""
     mag = np.abs(result)

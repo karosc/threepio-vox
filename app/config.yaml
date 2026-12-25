@@ -1,5 +1,5 @@
 name: Threepio Vox
-version: "0.2.0"
+version: "0.3.0"
 slug: threepio_vox
 url: https://github.com/karosc/threepio-vox/tree/main/app
 description: English VoXtream3 speech with optional Double processing over Wyoming
@@ -25,6 +25,7 @@ options:
   use_adapter: false
   effect: double
   gain_db: 0
+  speed: 1.0
   gguf_threads: 5
   torch_threads: 4
   download_models: true
@@ -34,6 +35,7 @@ schema:
   use_adapter: bool
   effect: list(double|dry)
   gain_db: int(-18,12)
+  speed: float(0.8,1.2)
   gguf_threads: int(1,32)
   torch_threads: int(1,32)
   download_models: bool

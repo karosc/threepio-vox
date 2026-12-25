@@ -76,6 +76,12 @@ def parse(argv):
     for cmd in (gen, server):
         cmd.add_argument("--effect", choices=["double", "dry"], default="double")
         cmd.add_argument(
+            "--speed",
+            type=float,
+            default=1.0,
+            help="Speaking speed (0.80 to 1.20, default 1.00)",
+        )
+        cmd.add_argument(
             "--gain-db",
             type=float,
             default=0,
@@ -135,6 +141,7 @@ def ha_voice(home, options, config_dir):
         adapter=adapter,
         effect=options.get("effect", "double"),
         gain_db=options.get("gain_db", 0),
+        speed=options.get("speed", 1.0),
         gguf_threads=threads(options.get("gguf_threads", 5)),
         torch_threads=threads(options.get("torch_threads", 4)),
     )
@@ -180,6 +187,7 @@ def run(args):
         ref,
         effect=args.effect,
         gain_db=args.gain_db,
+        speed=args.speed,
         adapter=args.adapter,
         gguf_threads=args.gguf_threads,
         torch_threads=args.torch_threads,
